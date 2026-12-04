@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Booking History</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      min-height: 100vh;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .title {
+      color: white;
+      font-weight: 700;
+      font-size: 32px;
+    }
+
+    .card {
+      border-radius: 20px;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #ff9800, #ff5722);
+      color: white;
+      font-weight: bold;
+    }
+
+    .info i {
+      color: #ff9800;
+      margin-right: 5px;
+    }
+
+    .btn-cancel {
+      border-radius: 30px;
+    }
+
+    .empty-box {
+      background: white;
+      padding: 40px;
+      border-radius: 15px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container py-5">
+
+    <h2 class="text-center mb-5 title">📊 My Booking History</h2>
+
+    <div class="row">
+
+      {% for b in bookings %}
+      <div class="col-md-4 mb-4">
+
+        <div class="card">
+
+          <!-- HEADER -->
+          <div class="card-header text-center">
+            ✈️ {{ b.destination }}
+          </div>
+
+          <!-- BODY -->
+          <div class="card-body text-center">
+
+            <p class="info">
+              <i class="fa-solid fa-user"></i>
+              <strong>{{ b.name }}</strong>
+            </p>
+
+            <p class="info">
+              <i class="fa-solid fa-envelope"></i>
+              {{ b.email }}
+            </p>
+
+            <p>Status: {{ b.status }}</p>
+
+            {% if b.status == "Cancelled" %}
+            {% if b.demo_mode %}
+            <p class="text-danger"><strong>Refund:</strong> DEMO / NOT APPLICABLE — no real refund</p>
+            {% else %}
+            <p class="text-danger">Refund: ₹{{ b.refund_amount }}</p>
+            {% endif %}
+            {% endif %}
+
+            <!-- ✅ STATUS FIX -->
+            <p>
+              {% if b.status == "Confirmed" %}
+              <span class="badge bg-success">CONFIRMED</span>
+              {% elif b.status == "Cancelled" %}
+              <span class="badge bg-danger">CANCELLED</span>
+              {% else %}
+              <span class="badge bg-warning text-dark">PENDING</span>
+              {% endif %}
+            </p>
+
+            <!-- BOOKING DETAILS -->
+            <p><strong>Booking ID:</strong> {{ b.pk }}</p>
+            <p><strong>Ticket:</strong> {{ b.ticket_number|default:"TravelX Ticket" }}</p>
+            <p><strong>Destination:</strong> {{ b.destination }}</p>
+            <p><strong>Travel Date:</strong> {{ b.date }}</p>
+            <p><strong>Passengers:</strong> {{ b.passenger_count }}</p>
+            <p><strong>Price:</strong> ₹{{ b.price }}</p>
+            <p><strong>Payment Status:</strong> {% if b.demo_mode %}DEMO / NOT REQUIRED{% else %}{{ b.payment_status|default:"Pending" }}{% endif %}</p>
+
+            <!-- CANCEL BUTTON -->
+            {% if b.status == "Confirmed" or b.status == "Pending" %}
+            <form action="{% url 'profiles:cancel_booking' b.id %}" method="POST">
+              {% csrf_token %}
+              <button class="btn btn-danger">❌ Cancel Booking</button>
+            </form>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+      </div>
+
+      {% empty %}
+
+      <div class="col-12">
+        <div class="empty-box">
+          <h4>😢 No Bookings Yet</h4>
+          <p>Start your journey and book your first trip!</p>
+          <a href="{% url 'home' %}" class="btn btn-warning mt-2">🚀 Book Now</a>
+        </div>
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+
+</body>
+
+</html>
